@@ -64,11 +64,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_subscriptions : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
+        can(regex("^[0-9a-zA-Z-]{1,50}$", v.api_management_name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementServiceName: must match ^[0-9a-zA-Z-]{1,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
         length(v.display_name) > 0
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
+        v.state == null || (contains(["active", "cancelled", "expired", "rejected", "submitted", "suspended"], v.state))
+      )
+    ])
+    error_message = "must be one of: active, cancelled, expired, rejected, submitted, suspended"
+  }
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
