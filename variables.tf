@@ -9,15 +9,20 @@ Optional:
     - allow_tracing
     - api_id
     - primary_key
-    - primary_key_key_vault_id (alternative to primary_key - read from Key Vault instead)
-    - primary_key_key_vault_secret_name (alternative to primary_key - read from Key Vault instead)
+    - primary_key_key_vault_id (with primary_key_key_vault_secret_name, reads primary_key from Key Vault instead)
+    - primary_key_key_vault_secret_name (with primary_key_key_vault_id, reads primary_key from Key Vault instead)
     - product_id
     - secondary_key
-    - secondary_key_key_vault_id (alternative to secondary_key - read from Key Vault instead)
-    - secondary_key_key_vault_secret_name (alternative to secondary_key - read from Key Vault instead)
+    - secondary_key_key_vault_id (with secondary_key_key_vault_secret_name, reads secondary_key from Key Vault instead)
+    - secondary_key_key_vault_secret_name (with secondary_key_key_vault_id, reads secondary_key from Key Vault instead)
     - state
     - subscription_id
     - user_id
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -36,6 +41,12 @@ EOT
     state                               = optional(string)
     subscription_id                     = optional(string)
     user_id                             = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

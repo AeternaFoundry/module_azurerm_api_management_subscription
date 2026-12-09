@@ -22,5 +22,15 @@ resource "azurerm_api_management_subscription" "api_management_subscriptions" {
   state               = each.value.state
   subscription_id     = each.value.subscription_id
   user_id             = each.value.user_id
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
