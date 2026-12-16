@@ -51,6 +51,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_subscriptions : (
+        (v.primary_key_key_vault_id == null) == (v.primary_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both primary_key_key_vault_id and primary_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
+        (v.secondary_key_key_vault_id == null) == (v.secondary_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both secondary_key_key_vault_id and secondary_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
+        v.user_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.user_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -99,11 +123,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_subscriptions : (
+        v.product_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.product_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
+        v.api_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.api_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_subscriptions : (
         v.state == null || (contains(["active", "cancelled", "expired", "rejected", "submitted", "suspended"], v.state))
       )
     ])
-    error_message = "must be one of: active, cancelled, expired, rejected, submitted, suspended"
+    error_message = "must be one of: \"active\", \"cancelled\", \"expired\", \"rejected\", \"submitted\", \"suspended\""
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
